@@ -50,3 +50,31 @@ For real data, record the dataset version and license in the source description.
 Keep data under `v6/data/` so it stays out of Git. Train tokenizers on the
 training split only and use validation for comparisons. Reserve the test split
 for final evaluation.
+
+## Real English pilot
+
+We selected [FineWeb-Edu](https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu/blob/v1.0.0/README.md),
+an English educational web corpus. The dataset card declares ODC-BY 1.0.
+Individual web pages may carry their own rights and sensitive content.
+Retain attribution and review applicable terms before redistributing text.
+Educational filtering can bias the corpus toward explanatory prose. We may
+later add stories and conversational text.
+
+The importer streams the first 2,000 records of `sample-10BT` at the pinned
+revision in `import_fineweb.py`. This is a bounded pipeline pilot, not a random
+representative sample. The raw JSONL retains available source IDs and URLs
+locally. The adjacent manifest records the revision, selection and file hash.
+
+From the repository root, on Linux with uv installed
+
+```bash
+uv venv --python 3.14 v6/.venv
+uv pip sync --python v6/.venv/bin/python v6/requirements.lock.txt
+v6/.venv/bin/python v6/import_fineweb.py --output v6/data/fineweb_pilot.jsonl --limit 2000
+v6/.venv/bin/python v6/prepare_corpus.py \
+  --input v6/data/fineweb_pilot.jsonl --output v6/data/fineweb_pilot_splits \
+  --source "FineWeb-Edu sample-10BT, revision fc9850dff5e2d0f8f776efe41b24a1c49556cfc5, first 2000 records, ODC-BY-1.0" --seed 42
+```
+
+Streaming requires internet access. Use new output paths on repeated runs.
+Files under `v6/data/` and the virtual environment stay local.
