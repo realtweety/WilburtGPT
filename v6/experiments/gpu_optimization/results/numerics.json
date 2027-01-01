@@ -1,0 +1,74 @@
+{
+  "gqa_fp32": {
+    "logits": {
+      "max_abs": 0.0,
+      "relative_l2": 0.0,
+      "finite": true
+    },
+    "loss": {
+      "max_abs": 0.0,
+      "relative_l2": 0.0,
+      "finite": true
+    },
+    "gradients": {
+      "relative_l2": 0.0,
+      "max_abs": 0.0,
+      "finite": true
+    }
+  },
+  "gqa_bf16": {
+    "logits": {
+      "max_abs": 0.0,
+      "relative_l2": 0.0,
+      "finite": true
+    },
+    "loss": {
+      "max_abs": 0.0,
+      "relative_l2": 0.0,
+      "finite": true
+    },
+    "gradients": {
+      "relative_l2": 0.0,
+      "max_abs": 0.0,
+      "finite": true
+    }
+  },
+  "compile_default": {
+    "logits": {
+      "max_abs": 0.21875,
+      "relative_l2": 0.004441613797098398,
+      "finite": true
+    },
+    "loss": {
+      "max_abs": 0.0005779266357421875,
+      "relative_l2": 4.906494723400101e-05,
+      "finite": true
+    },
+    "gradients": {
+      "relative_l2": 0.0027000748086720705,
+      "max_abs": 0.00390625,
+      "finite": true
+    }
+  },
+  "compile_reduce-overhead": {
+    "logits": {
+      "max_abs": 0.21875,
+      "relative_l2": 0.004441613797098398,
+      "finite": true
+    },
+    "loss": {
+      "max_abs": 0.0005779266357421875,
+      "relative_l2": 4.906494723400101e-05,
+      "finite": true
+    },
+    "gradients": {
+      "relative_l2": 0.002753177424892783,
+      "max_abs": 0.00390625,
+      "finite": true
+    }
+  },
+  "fused_optimizer": {
+    "relative_parameter_l2": 3.262068659637407e-08,
+    "max_parameter_abs": 5.960464477539063e-08
+  }
+}

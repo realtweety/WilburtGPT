@@ -1,0 +1,6 @@
+{
+  "graph_count": 1,
+  "graph_break_count": 0,
+  "break_reasons": [],
+  "scope": "forward and loss, batch 8 BF16; does not inspect backward"
+}

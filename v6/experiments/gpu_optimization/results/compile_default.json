@@ -1,0 +1,58 @@
+{
+  "config": {
+    "steps": 214844,
+    "batch_size": 4,
+    "sequence_length": 1024,
+    "grad_accum": 2,
+    "learning_rate": 0.0003,
+    "min_learning_rate": 3e-05,
+    "warmup_steps": 5000,
+    "weight_decay": 0.1,
+    "grad_clip": 1.0,
+    "eval_interval": 1000,
+    "eval_batches": 20,
+    "save_interval": 2000,
+    "seed": 42,
+    "device": "cuda:0",
+    "precision": "bf16",
+    "sampling_mode": "shuffled",
+    "native_gqa": false,
+    "fused_adamw": true,
+    "compile_mode": "default"
+  },
+  "device": "NVIDIA GeForce RTX 4070 Ti SUPER",
+  "torch": "2.16.0+cu132",
+  "checkpoint_step": 16000,
+  "start_window_position": 128000,
+  "init_seconds": 5.3565375480102375,
+  "first_step_seconds_including_compile": 15.088638991990592,
+  "warmup_steps": 5,
+  "timed_steps_per_repeat": 40,
+  "measurements": [
+    {
+      "seconds": 3.035093308018986,
+      "tokens_per_second": 107963.73183461619,
+      "peak_allocated_mib": 3327.06494140625,
+      "peak_reserved_mib": 3608.0,
+      "last_loss": 3.8070719242095947
+    },
+    {
+      "seconds": 3.0202521809842438,
+      "tokens_per_second": 108494.25159365838,
+      "peak_allocated_mib": 3318.56494140625,
+      "peak_reserved_mib": 3608.0,
+      "last_loss": 3.8068795204162598
+    },
+    {
+      "seconds": 2.9767104480124544,
+      "tokens_per_second": 110081.2476466401,
+      "peak_allocated_mib": 3312.31494140625,
+      "peak_reserved_mib": 3608.0,
+      "last_loss": 3.806830406188965
+    }
+  ],
+  "mean_tokens_per_second": 108846.41035830489,
+  "stdev_tokens_per_second": 1101.8076738618374,
+  "sdpa_events": [],
+  "timing_scope": "training windows, transfer, forward, backward, clipping and optimizer; excludes evaluation and checkpoint I/O"
+}

@@ -1,0 +1,18 @@
+{
+  "baseline": {
+    "steps": 100,
+    "validation_loss": 3.7915093898773193,
+    "finite_parameters": true,
+    "last_microbatch_loss": 4.223883152008057,
+    "last_grad_norm": 1.029497742652893,
+    "window_position": 128800
+  },
+  "optimized": {
+    "steps": 100,
+    "validation_loss": 3.791491746902466,
+    "finite_parameters": true,
+    "last_microbatch_loss": 3.8524279594421387,
+    "last_grad_norm": 1.0306497812271118,
+    "window_position": 128800
+  }
+}

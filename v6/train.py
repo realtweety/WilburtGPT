@@ -34,6 +34,9 @@ class TrainConfig:
     device: str = "cuda:0"
     precision: str = "bf16"
     sampling_mode: str = "random"
+    native_gqa: bool = False
+    fused_adamw: bool = False
+    compile_mode: str = "none"
 
     def __post_init__(self):
         for name in ("steps", "batch_size", "sequence_length", "grad_accum",
@@ -52,6 +55,10 @@ class TrainConfig:
             raise ValueError("precision must be fp32 or bf16")
         if self.sampling_mode not in ("random", "shuffled"):
             raise ValueError("sampling_mode must be random or shuffled")
+        if self.compile_mode not in ("none", "default", "reduce-overhead"):
+            raise ValueError("Invalid compile_mode")
+        if type(self.native_gqa) is not bool or type(self.fused_adamw) is not bool:
+            raise ValueError("Optimization flags must be boolean")
 
 
 def learning_rate(step, config):
@@ -135,6 +142,7 @@ def make_optimizer(model, config):
         [{"params": decay, "weight_decay": config.weight_decay},
          {"params": no_decay, "weight_decay": 0.0}],
         lr=config.learning_rate, betas=(0.9, 0.95), eps=1e-8,
+        fused=True if config.fused_adamw else None,
     )
 
 
@@ -144,27 +152,55 @@ def autocast_context(device, precision):
     return nullcontext()
 
 
+def execution_model(model, config):
+    model.set_native_gqa(config.native_gqa)
+    if config.compile_mode == "none":
+        return model
+    return torch.compile(model, mode=config.compile_mode)
+
+
+def compatible_training_config(saved, current):
+    """Allow only coordinated microbatch changes with identical update size."""
+    previous = TrainConfig(**saved)
+    before, after = asdict(previous), asdict(current)
+    if previous.batch_size * previous.grad_accum != current.batch_size * current.grad_accum:
+        return False
+    if (previous.batch_size != current.batch_size or previous.grad_accum != current.grad_accum):
+        if previous.sampling_mode != "shuffled":
+            return False
+    for key in ("batch_size", "grad_accum"):
+        before.pop(key)
+        after.pop(key)
+    return before == after
+
+
 @torch.no_grad()
-def evaluate(model, streams, config, device):
+def evaluate(model, streams, config, device, sequence_count=None):
     model.eval()
     generator = torch.Generator().manual_seed(config.seed + 1)
     losses = []
-    for _ in range(config.eval_batches):
-        x, y = streams.batch("validation", config.batch_size, generator, device)
+    remaining = sequence_count if sequence_count is not None else config.eval_batches * config.batch_size
+    while remaining:
+        batch_size = min(config.batch_size, remaining)
+        x, y = streams.batch("validation", batch_size, generator, device)
+        remaining -= batch_size
+        if config.compile_mode == "reduce-overhead":
+            torch.compiler.cudagraph_mark_step_begin()
         with autocast_context(device, config.precision):
             _, loss = model(x, y)
-        losses.append(loss.float())
+        losses.append(loss.float().clone() * batch_size)
     model.train()
-    return torch.stack(losses).mean().item()
+    return (torch.stack(losses).sum() / (sequence_count if sequence_count is not None
+                                        else config.eval_batches * config.batch_size)).item()
 
 
 def save_checkpoint(path, model, optimizer, generator, step, model_config, config, streams, device,
-                    window_position=None):
+                    window_position=None, eval_sequences=None):
     state = {
         "format_version": 1, "step": step,
         "model": model.state_dict(), "optimizer": optimizer.state_dict(),
         "sampler_rng": generator.get_state(), "torch_rng": torch.get_rng_state(),
-        "window_position": window_position,
+        "window_position": window_position, "eval_sequences": eval_sequences,
         "cuda_rng": torch.cuda.get_rng_state(device) if device.type == "cuda" else None,
         "model_config": asdict(model_config), "train_config": asdict(config),
         "data_fingerprint": streams.fingerprint,
@@ -203,10 +239,11 @@ def run_training(model_config, config, data_dir, run_dir, resume=False, stop_aft
     windows = (ShuffledWindows(len(streams.streams["train"]), config.sequence_length, config.seed)
                if config.sampling_mode == "shuffled" else None)
     step = 0
+    eval_sequences = config.eval_batches * config.batch_size
     if resume:
         state = torch.load(run_dir / "last.pt", map_location="cpu", weights_only=True)
         if (state["format_version"] != 1 or state["model_config"] != asdict(model_config)
-                or asdict(TrainConfig(**state["train_config"])) != asdict(config)
+                or not compatible_training_config(state["train_config"], config)
                 or state["data_fingerprint"] != streams.fingerprint
                 or state["torch_version"] != str(torch.__version__)):
             raise ValueError("Checkpoint configuration, data or PyTorch version mismatch")
@@ -222,7 +259,13 @@ def run_training(model_config, config, data_dir, run_dir, resume=False, stop_aft
         if device.type == "cuda":
             torch.cuda.set_rng_state(state["cuda_rng"], device)
         step = state["step"]
+        eval_sequences = state.get("eval_sequences") or (
+            state["train_config"]["eval_batches"] * state["train_config"]["batch_size"])
         del state
+    runner = execution_model(model, config)
+    if config.compile_mode == "reduce-overhead":
+        for parameter in model.parameters():
+            parameter.grad = torch.zeros_like(parameter)
     model.train()
     log_path = run_dir / "metrics.jsonl"
     tokens_per_step = config.batch_size * config.sequence_length * config.grad_accum
@@ -234,15 +277,17 @@ def run_training(model_config, config, data_dir, run_dir, resume=False, stop_aft
         rate = learning_rate(step, config)
         for group in optimizer.param_groups:
             group["lr"] = rate
-        optimizer.zero_grad(set_to_none=True)
+        optimizer.zero_grad(set_to_none=config.compile_mode != "reduce-overhead")
         loss_sum = torch.zeros((), device=device)
         for _ in range(config.grad_accum):
             if windows is None:
                 x, y = streams.batch("train", config.batch_size, generator, device)
             else:
                 x, y = streams.batch_at("train", windows.next_starts(config.batch_size), device)
+            if config.compile_mode == "reduce-overhead":
+                torch.compiler.cudagraph_mark_step_begin()
             with autocast_context(device, config.precision):
-                _, loss = model(x, y)
+                _, loss = runner(x, y)
             (loss / config.grad_accum).backward()
             loss_sum += loss.detach()
         grad_norm = torch.nn.utils.clip_grad_norm_(model.parameters(), config.grad_clip, error_if_nonfinite=True)
@@ -250,7 +295,7 @@ def run_training(model_config, config, data_dir, run_dir, resume=False, stop_aft
         step += 1
         is_end = step == config.steps or step == stop_after
         if step % config.eval_interval == 0 or is_end:
-            val_loss = evaluate(model, streams, config, device)
+            val_loss = evaluate(runner, streams, config, device, eval_sequences)
             if device.type == "cuda":
                 torch.cuda.synchronize(device)
             elapsed = time.perf_counter() - started
@@ -270,7 +315,7 @@ def run_training(model_config, config, data_dir, run_dir, resume=False, stop_aft
         if step % config.save_interval == 0 or is_end:
             save_checkpoint(run_dir / "last.pt", model, optimizer, generator, step,
                             model_config, config, streams, device,
-                            windows.position if windows is not None else None)
+                            windows.position if windows is not None else None, eval_sequences)
     return step
 
 

@@ -1,0 +1,10 @@
+{
+  "baseline_loss": 3.795743942260742,
+  "compiled_loss": 3.7958481311798096,
+  "loss_abs_difference": 0.00010418891906738281,
+  "gradients": {
+    "relative_l2": 0.01083566527813673,
+    "max_abs": 0.0008936226367950439,
+    "finite": true
+  }
+}

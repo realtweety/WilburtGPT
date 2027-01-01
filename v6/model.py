@@ -79,6 +79,7 @@ class CausalAttention(nn.Module):
         self.n_kv_heads = config.n_kv_heads
         self.head_dim = config.d_model // config.n_heads
         self.dropout = config.dropout
+        self.native_gqa = False
         self.q_proj = nn.Linear(config.d_model, config.n_heads * self.head_dim, bias=False)
         self.k_proj = nn.Linear(config.d_model, config.n_kv_heads * self.head_dim, bias=False)
         self.v_proj = nn.Linear(config.d_model, config.n_kv_heads * self.head_dim, bias=False)
@@ -91,14 +92,17 @@ class CausalAttention(nn.Module):
         k = self.k_proj(x).view(batch, length, self.n_kv_heads, self.head_dim).transpose(1, 2)
         v = self.v_proj(x).view(batch, length, self.n_kv_heads, self.head_dim).transpose(1, 2)
         q, k = self.rope(q), self.rope(k)
-        # Expand KV heads for compatibility with SDPA backends.
-        repeats = self.n_heads // self.n_kv_heads
-        if repeats != 1:
-            k = k.repeat_interleave(repeats, dim=1)
-            v = v.repeat_interleave(repeats, dim=1)
-        attention = F.scaled_dot_product_attention(
-            q, k, v, is_causal=True, dropout_p=self.dropout if self.training else 0.0
-        )
+        dropout = self.dropout if self.training else 0.0
+        if self.native_gqa:
+            attention = F.scaled_dot_product_attention(
+                q, k, v, is_causal=True, dropout_p=dropout, enable_gqa=True
+            )
+        else:
+            repeats = self.n_heads // self.n_kv_heads
+            if repeats != 1:
+                k = k.repeat_interleave(repeats, dim=1)
+                v = v.repeat_interleave(repeats, dim=1)
+            attention = F.scaled_dot_product_attention(q, k, v, is_causal=True, dropout_p=dropout)
         return self.out_proj(attention.transpose(1, 2).contiguous().view(batch, length, width))
 
 
@@ -163,6 +167,11 @@ class WilburtGPT(nn.Module):
         if targets is not None:
             loss = F.cross_entropy(logits.reshape(-1, logits.shape[-1]), targets.reshape(-1), ignore_index=-100)
         return logits, loss
+
+    def set_native_gqa(self, enabled):
+        """Select SDPA's native GQA path without changing model parameters."""
+        for block in self.blocks:
+            block.attn.native_gqa = enabled
 
     def parameter_count(self):
         """Count unique trainable parameters, including the tied embedding once."""

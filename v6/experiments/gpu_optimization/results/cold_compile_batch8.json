@@ -1,0 +1,44 @@
+{
+  "config": {
+    "steps": 214844,
+    "batch_size": 8,
+    "sequence_length": 1024,
+    "grad_accum": 1,
+    "learning_rate": 0.0003,
+    "min_learning_rate": 3e-05,
+    "warmup_steps": 5000,
+    "weight_decay": 0.1,
+    "grad_clip": 1.0,
+    "eval_interval": 1000,
+    "eval_batches": 20,
+    "save_interval": 2000,
+    "seed": 42,
+    "device": "cuda:0",
+    "precision": "bf16",
+    "sampling_mode": "shuffled",
+    "native_gqa": false,
+    "fused_adamw": true,
+    "compile_mode": "default"
+  },
+  "device": "NVIDIA GeForce RTX 4070 Ti SUPER",
+  "torch": "2.16.0+cu132",
+  "checkpoint_step": 16000,
+  "start_window_position": 128000,
+  "init_seconds": 4.122049389989115,
+  "first_step_seconds_including_compile": 14.46776623200276,
+  "warmup_steps": 1,
+  "timed_steps_per_repeat": 1,
+  "measurements": [
+    {
+      "seconds": 0.07416667399229482,
+      "tokens_per_second": 110453.92167445809,
+      "peak_allocated_mib": 4725.69482421875,
+      "peak_reserved_mib": 5312.0,
+      "last_loss": 3.7958481311798096
+    }
+  ],
+  "mean_tokens_per_second": 110453.92167445809,
+  "stdev_tokens_per_second": 0,
+  "sdpa_events": [],
+  "timing_scope": "training windows, transfer, forward, backward, clipping and optimizer; excludes evaluation and checkpoint I/O"
+}
