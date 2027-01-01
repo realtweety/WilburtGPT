@@ -197,3 +197,18 @@ the RTX 4070 Ti SUPER with PyTorch 2.16.0+cu132. Six optimizer steps processed
 runs include validation and checkpoint overhead and do not establish
 steady-state throughput or model quality. Full-context memory use still
 needs measurement. Checkpoints and run logs stay local under `v6/runs/`.
+
+## Intermediate pretraining corpus
+
+The local FineWeb-Edu 120,000-document slice has been prepared and packed
+with the pilot 16K tokenizer. It contains 123,478,933 training tokens and
+6,605,402 validation tokens. See
+[`experiments/corpus_120k_summary.json`](experiments/corpus_120k_summary.json)
+for provenance, counts and hashes.
+
+The slice uses the first documents in streaming order and includes the
+earlier pilot. It is suitable for the proposed 100M-token intermediate run.
+The test split remains unpacked. Raw text and packed streams stay local.
+
+During this import the Python process lingered after writing the raw output.
+The output hash was verified against its manifest before preparation continued.
