@@ -1,0 +1,14 @@
+{
+  "status": "completed",
+  "optimizer_steps": 214844,
+  "tokens_processed": 1760002048,
+  "optimized_resume_step": 16000,
+  "optimized_elapsed_seconds_log_creation_to_checkpoint": 13357,
+  "final_validation_loss": 3.141610860824585,
+  "final_validation_perplexity": 23.141113964638908,
+  "peak_allocated_cuda_memory_mib": 4720.6953125,
+  "checkpoint_sha256": "6683765ab702857e9e6727c7ad2fb13f38243dbc01f060ea4ecf31dc9cdcf3da",
+  "checkpoint_local_path": "runs/full_1p76b_optimized/last.pt",
+  "checkpoint_model_tensors_finite": true,
+  "validation_method": "40 fixed sampled sequences of length 1024"
+}

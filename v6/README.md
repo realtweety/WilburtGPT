@@ -316,3 +316,14 @@ The optimized continuation uses a separate run directory. Migrate an existing
 shuffled checkpoint with `v6.experiments.gpu_optimization.migrate` before
 resuming with the new configuration. The migration preserves optimizer state,
 schedule and window position.
+
+### Full pretraining completed
+
+The full run reached step 214,844 and processed 1,760,002,048 tokens.
+The optimized continuation finished in about 3 hours 43 minutes after
+step 16,000. Final sampled validation loss was 3.1416, perplexity 23.14.
+The checkpoint loaded with finite model tensors.
+
+See the [summary](experiments/full_1p76b_summary.json) and
+[optimized metrics](experiments/full_1p76b_optimized_metrics.jsonl).
+The final checkpoint is local at `v6/runs/full_1p76b_optimized/last.pt`.
