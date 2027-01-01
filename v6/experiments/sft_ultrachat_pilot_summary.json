@@ -1,0 +1,44 @@
+{
+  "validation_examples": 128,
+  "format": "same assistant-only masked UltraChat validation examples",
+  "results": {
+    "base": {
+      "response_loss": 2.456387519836426,
+      "response_perplexity": 11.662604422561794,
+      "checkpoint_sha256": "6683765ab702857e9e6727c7ad2fb13f38243dbc01f060ea4ecf31dc9cdcf3da"
+    },
+    "sft": {
+      "response_loss": 1.8790819644927979,
+      "response_perplexity": 6.547491272797679,
+      "checkpoint_sha256": "c132845e6542c83283407fc4385c363c9d69f6195eafac3ff6ee51e9ea43620d"
+    }
+  },
+  "validation_seed": 42,
+  "generation_seed": 123,
+  "data_manifest": {
+    "format_version": 1,
+    "dataset": "HuggingFaceH4/ultrachat_200k",
+    "revision": "8049631c405ae6576f93f445c6b8166f76f5505a",
+    "source_split": "train_sft",
+    "selection": "first records in stream order",
+    "limit": 10000,
+    "max_tokens": 1025,
+    "tokenizer_sha256": "df2e27b186b01dcb16cf23962b905dfcdf5dfaf446cd8f91ccc10dc4bc7d014c",
+    "format": "BOS + repeated role headers, content, EOS; assistant content and EOS supervised",
+    "skipped": 322,
+    "splits": {
+      "train": {
+        "examples": 9182,
+        "tokens": 8463657,
+        "supervised_tokens": 6170032,
+        "sha256": "e3c6f1374e28944602107cf11f98a50b5ba3e827c2e3c81e0d62f46d6bf2e34f"
+      },
+      "validation": {
+        "examples": 496,
+        "tokens": 462420,
+        "supervised_tokens": 346152,
+        "sha256": "2051466c68e45ca47f0c2a8d2eb0e862e7db61dcd688fd426b77771979fb9231"
+      }
+    }
+  }
+}

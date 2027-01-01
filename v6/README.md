@@ -343,3 +343,56 @@ Enter a text prefix and press Enter. Type `/quit` to exit. Each prefix is
 independent. This is a pretrained completion model and has not received
 instruction tuning. Add `--prompt "Once upon a time"` for a single completion.
 Use `--device cpu` if the GPU is occupied.
+
+## Supervised fine-tuning pilot
+
+The pilot uses the first 10,000 records of
+[UltraChat 200k](https://huggingface.co/datasets/HuggingFaceH4/ultrachat_200k)
+`train_sft` at a pinned revision. The card declares MIT and describes the
+conversations as synthetic. The dataset authors request citation of
+[Ding et al.](https://arxiv.org/abs/2305.14233). Prompt IDs determine a
+separate validation split. The official test split remains unused.
+
+The prepared data has 9,182 training and 496 validation conversations.
+Role headers and user text are masked. Assistant content and EOS receive
+loss. Training uses full-parameter BF16 fine-tuning for one epoch.
+The base checkpoint is preserved.
+
+```bash
+v6/.venv-gpu/bin/python -m v6.sft_data \
+  --tokenizer v6/data/tokenizer_pilot/bpe_16384.json \
+  --output v6/data/sft_ultrachat_10k --limit 10000
+OMP_NUM_THREADS=4 v6/.venv-gpu/bin/python -m v6.sft_train \
+  --base v6/runs/full_1p76b_optimized/last.pt \
+  --data v6/data/sft_ultrachat_10k --run v6/runs/sft_ultrachat_pilot \
+  --config v6/configs/sft_pilot.json
+```
+
+Use a new output path for a new run. Add `--resume` to continue an
+existing checkpoint with the same configuration and data.
+
+Compare response-only validation loss and fixed prompts
+
+```bash
+OMP_NUM_THREADS=4 v6/.venv-gpu/bin/python -m v6.sft_evaluate \
+  --base v6/runs/full_1p76b_optimized/last.pt \
+  --sft v6/runs/sft_ultrachat_pilot/last.pt \
+  --data v6/data/sft_ultrachat_10k \
+  --tokenizer v6/data/tokenizer_pilot/bpe_16384.json \
+  --output v6/runs/sft_ultrachat_pilot/evaluation.json
+```
+
+The [pilot summary](experiments/sft_ultrachat_pilot_summary.json) records
+a response loss improvement from 2.456 to 1.879 on 128 held-out examples.
+Generated answers still show factual errors, repetition and missed
+instructions. The pilot does not establish reliable chat quality.
+
+Try the fine-tuned model locally
+
+```bash
+v6/.venv-gpu/bin/python -m v6.chat \
+  --checkpoint v6/runs/sft_ultrachat_pilot/last.pt \
+  --tokenizer v6/data/tokenizer_pilot/bpe_16384.json
+```
+
+Use `/reset` to clear the conversation and `/quit` to exit.

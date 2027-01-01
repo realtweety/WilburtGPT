@@ -1,0 +1,6 @@
+{"step": 200, "train_loss": 2.078791379928589, "validation_loss": 2.0687413215637207, "grad_norm": 3.9152557849884033, "learning_rate": 9.596501549363599e-05, "examples_per_second": 69.16301715278931}
+{"step": 400, "train_loss": 1.8025695085525513, "validation_loss": 2.0131425857543945, "grad_norm": 3.2318923473358154, "learning_rate": 7.933376445772189e-05, "examples_per_second": 68.64839268915651}
+{"step": 600, "train_loss": 2.060143232345581, "validation_loss": 1.9597899913787842, "grad_norm": 3.0884666442871094, "learning_rate": 5.4935564438878085e-05, "examples_per_second": 68.214620943907}
+{"step": 800, "train_loss": 1.9666074514389038, "validation_loss": 1.9151675701141357, "grad_norm": 2.6335465908050537, "learning_rate": 3.055793122205088e-05, "examples_per_second": 67.25208102074987}
+{"step": 1000, "train_loss": 2.022571325302124, "validation_loss": 1.8900730609893799, "grad_norm": 2.7604751586914062, "learning_rate": 1.3981815997453095e-05, "examples_per_second": 68.56911453817041}
+{"step": 1148, "train_loss": 2.1058640480041504, "validation_loss": 1.8790819644927979, "grad_norm": 3.350766181945801, "learning_rate": 1e-05, "examples_per_second": 67.5674078066777}
