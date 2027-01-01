@@ -106,3 +106,42 @@ file hashes on this machine. The test split is not used for selection.
 All three had zero unknown tokens and zero round-trip mismatches on this
 validation slice. Start with 16K as a working hypothesis. Revisit on a larger,
 more diverse corpus before finalizing the vocabulary.
+
+## Model baseline
+
+[`model.py`](model.py) implements a configurable decoder-only Transformer.
+The baseline in [`configs/baseline.json`](configs/baseline.json) has
+**88,099,584 unique trainable parameters** with tied input and output weights.
+
+| Component | Baseline |
+| --- | --- |
+| Layers / width | 12 / 768 |
+| Query / KV heads | 12 / 4 |
+| FFN | SwiGLU, width 2048 |
+| Position / normalization | RoPE, pre-RMSNorm |
+| Context / vocabulary | 1024 / 16384 |
+
+The model returns logits and an optional cross-entropy loss. Supply targets
+already shifted by one token. Use `-100` for positions excluded from loss.
+
+```python
+import torch
+from v6.model import ModelConfig, WilburtGPT
+
+model = WilburtGPT(ModelConfig.from_json("v6/configs/baseline.json"))
+tokens = torch.randint(0, model.config.vocab_size, (1, 17))
+logits, loss = model(tokens[:, :-1], tokens[:, 1:])
+loss.backward()
+```
+
+For CPU development, add the pinned CPU wheel to the existing environment
+
+```bash
+uv pip install --python v6/.venv/bin/python \
+  --index https://download.pytorch.org/whl/cpu -r v6/requirements-torch-cpu.txt
+OMP_NUM_THREADS=4 RAYON_NUM_THREADS=4 v6/.venv/bin/python -m unittest discover -s v6/tests -v
+```
+
+The CPU wheel is for correctness tests. A CUDA-enabled PyTorch installation
+and GPU memory/throughput checks are still needed before pretraining.
+Generation with a KV cache and a training loop are not implemented yet.
