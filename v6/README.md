@@ -212,3 +212,23 @@ The test split remains unpacked. Raw text and packed streams stay local.
 
 During this import the Python process lingered after writing the raw output.
 The output hash was verified against its manifest before preparation continued.
+
+## 100M-token intermediate run
+
+The proposed [intermediate configuration](configs/intermediate_train.json)
+processes 100,007,936 tokens over 12,208 optimizer steps. Sampling is with
+replacement, so this is a count of tokens processed, including repeats.
+The run uses the local 120K-document packed corpus and the baseline model.
+
+Start from the repository root with a new run directory
+
+```bash
+OMP_NUM_THREADS=4 v6/.venv-gpu/bin/python -m v6.train \
+  --model-config v6/configs/baseline.json \
+  --train-config v6/configs/intermediate_train.json \
+  --data v6/data/fineweb_120k_tokens --run v6/runs/intermediate_100m
+```
+
+To resume, repeat the command with `--resume`. The most recent checkpoint
+is saved as `last.pt` and overwritten at each save interval. Metrics are
+written to `metrics.jsonl`.
