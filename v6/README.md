@@ -78,3 +78,31 @@ v6/.venv/bin/python v6/prepare_corpus.py \
 
 Streaming requires internet access. Use new output paths on repeated runs.
 Files under `v6/data/` and the virtual environment stay local.
+
+## Tokenizer pilot
+
+Train byte-level BPE on the training split and compare compression on validation
+only. The full tokenizer files and raw text remain under the ignored data
+directory. The aggregate results are in
+[`experiments/tokenizer_pilot_summary.json`](experiments/tokenizer_pilot_summary.json).
+
+```bash
+RAYON_NUM_THREADS=4 v6/.venv/bin/python v6/tokenizer_experiment.py \
+  --corpus v6/data/fineweb_pilot_splits --output v6/data/tokenizer_pilot
+v6/.venv/bin/python -m unittest discover -s v6/tests -v
+```
+
+Use a fresh output directory on repeat runs. Each experiment records the input
+hashes, tokenizer hashes, special token IDs, compression and timing. Timing
+varies with machine load. The pilot was repeated with identical tokenizer
+file hashes on this machine. The test split is not used for selection.
+
+| Vocabulary | Validation tokens | Bytes per token |
+| --- | ---: | ---: |
+| 8,192 | 194,375 | 3.90 |
+| 16,384 | 176,935 | 4.29 |
+| 32,768 | 165,637 | 4.58 |
+
+All three had zero unknown tokens and zero round-trip mismatches on this
+validation slice. Start with 16K as a working hypothesis. Revisit on a larger,
+more diverse corpus before finalizing the vocabulary.

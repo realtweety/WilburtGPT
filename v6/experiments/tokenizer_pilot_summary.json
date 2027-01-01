@@ -1,0 +1,87 @@
+{
+  "tokenizers_version": "0.23.3",
+  "rayon_num_threads": "4",
+  "train_sha256": "a7d0e801f605f222f98657336262a7231fe3b3c7033f19522f6f3d3994e7f8dc",
+  "validation_sha256": "728468a2fb68bc15990f4231ca4c66b10a59cdc441ae3c8565fa18b5f70973f4",
+  "special_tokens": [
+    "<|pad|>",
+    "<|unk|>",
+    "<|bos|>",
+    "<|eos|>"
+  ],
+  "min_frequency": 2,
+  "results": [
+    {
+      "requested_vocab_size": 8192,
+      "actual_vocab_size": 8192,
+      "tokenizer_sha256": "2484a242d233b83bb41b46a02f726725d448c5fdd80aea58869557cd099ebe40",
+      "special_token_ids": {
+        "<|pad|>": 0,
+        "<|unk|>": 1,
+        "<|bos|>": 2,
+        "<|eos|>": 3
+      },
+      "training_seconds": 0.5418343939818442,
+      "documents": 107,
+      "characters": 756186,
+      "utf8_bytes": 758649,
+      "tokens": 194375,
+      "tokens_per_character": 0.25704654674908023,
+      "bytes_per_token": 3.9030173633440515,
+      "distinct_token_ids": 7358,
+      "vocab_fraction_used": 0.898193359375,
+      "unknown_tokens": 0,
+      "roundtrip_mismatches": 0,
+      "encode_seconds": 0.0629251700011082,
+      "characters_per_second": 12017226.174942117
+    },
+    {
+      "requested_vocab_size": 16384,
+      "actual_vocab_size": 16384,
+      "tokenizer_sha256": "df2e27b186b01dcb16cf23962b905dfcdf5dfaf446cd8f91ccc10dc4bc7d014c",
+      "special_token_ids": {
+        "<|pad|>": 0,
+        "<|unk|>": 1,
+        "<|bos|>": 2,
+        "<|eos|>": 3
+      },
+      "training_seconds": 0.583476818021154,
+      "documents": 107,
+      "characters": 756186,
+      "utf8_bytes": 758649,
+      "tokens": 176935,
+      "tokens_per_character": 0.2339834379372271,
+      "bytes_per_token": 4.2877271314324465,
+      "distinct_token_ids": 11790,
+      "vocab_fraction_used": 0.7196044921875,
+      "unknown_tokens": 0,
+      "roundtrip_mismatches": 0,
+      "encode_seconds": 0.06312547501875088,
+      "characters_per_second": 11979094.015140187
+    },
+    {
+      "requested_vocab_size": 32768,
+      "actual_vocab_size": 32768,
+      "tokenizer_sha256": "a4e2f0356f8546bf131d1957dd4574fd3761bb1366207e6938c9d129f211118e",
+      "special_token_ids": {
+        "<|pad|>": 0,
+        "<|unk|>": 1,
+        "<|bos|>": 2,
+        "<|eos|>": 3
+      },
+      "training_seconds": 0.6659836779872421,
+      "documents": 107,
+      "characters": 756186,
+      "utf8_bytes": 758649,
+      "tokens": 165637,
+      "tokens_per_character": 0.21904266939615386,
+      "bytes_per_token": 4.5801904163924725,
+      "distinct_token_ids": 15490,
+      "vocab_fraction_used": 0.47271728515625,
+      "unknown_tokens": 0,
+      "roundtrip_mismatches": 0,
+      "encode_seconds": 0.0627799569920171,
+      "characters_per_second": 12045022.5873228
+    }
+  ]
+}
