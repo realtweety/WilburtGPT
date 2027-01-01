@@ -40,7 +40,7 @@ def encode_conversation(messages, tokenizer, max_tokens):
     return {"ids": ids, "labels": labels}
 
 
-def prepare(records, tokenizer_path, output, limit, max_tokens):
+def prepare(records, tokenizer_path, output, limit, max_tokens, sample_modulus=1):
     from tokenizers import Tokenizer
     import itertools
     tokenizer_path, output = Path(tokenizer_path), Path(output).absolute()
@@ -81,7 +81,9 @@ def prepare(records, tokenizer_path, output, limit, max_tokens):
         for split in counts:
             counts[split]["sha256"] = sha256_file(stage / f"{split}.jsonl")
         manifest = {"format_version": 1, "dataset": DATASET, "revision": REVISION,
-                    "source_split": "train_sft", "selection": "first records in stream order",
+                    "source_split": "train_sft",
+                    "selection": ("first records in stream order" if sample_modulus == 1 else
+                                  f"prompt ID hash bucket 0 of {sample_modulus}, in stream order"),
                     "limit": limit, "max_tokens": max_tokens,
                     "tokenizer_sha256": sha256_file(tokenizer_path),
                     "format": "BOS + repeated role headers, content, EOS; assistant content and EOS supervised",
@@ -97,12 +99,18 @@ def main():
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--limit", type=int, default=10000)
     p.add_argument("--max-tokens", type=int, default=1025)
+    p.add_argument("--sample-modulus", type=int, default=1)
     args = p.parse_args()
-    if args.limit < 100 or args.max_tokens < 8:
+    if args.limit < 100 or args.max_tokens < 8 or args.sample_modulus < 1:
         p.error("Use at least 100 records and 8 tokens")
     from datasets import load_dataset
     records = load_dataset(DATASET, split="train_sft", streaming=True, revision=REVISION)
-    print(json.dumps(prepare(records, args.tokenizer, args.output, args.limit, args.max_tokens), indent=2), flush=True)
+    if args.sample_modulus != 1:
+        records = (r for r in records if r.get("prompt_id") and
+                   int(hashlib.sha256(r["prompt_id"].encode()).hexdigest()[8:16], 16)
+                   % args.sample_modulus == 0)
+    print(json.dumps(prepare(records, args.tokenizer, args.output, args.limit, args.max_tokens,
+                             args.sample_modulus), indent=2), flush=True)
 
 
 if __name__ == "__main__":

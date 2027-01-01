@@ -1,0 +1,109 @@
+{
+  "description": "Fixed-prompt exploratory comparison before continued pretraining",
+  "validation": {
+    "seed": 42,
+    "max_examples_per_dataset": 128,
+    "loss": "assistant tokens only, weighted by token count"
+  },
+  "generation": {
+    "seed": 123,
+    "temperature": 0.8,
+    "top_k": 40,
+    "max_new_tokens": 64,
+    "prompts": 12,
+    "caveat": "Five keyword checks are weak and can match incorrect answers. Inspect generated answers."
+  },
+  "training_data": {
+    "oasst": {
+      "train": {
+        "examples": 3476,
+        "tokens": 1514251,
+        "supervised_tokens": 1268470,
+        "skipped": 5,
+        "sha256": "0deba47d27319d909f17add51f0ba3b47a5d9ae4321a54fa7ca70db2adc19d13"
+      },
+      "validation": {
+        "examples": 188,
+        "tokens": 79628,
+        "supervised_tokens": 65244,
+        "skipped": 0,
+        "sha256": "acee2bb8b7e4f3947e78612bf81167c48cb49c7a7617eefdd8d190ce2b5f2cfd"
+      }
+    },
+    "direct": {
+      "train": {
+        "examples": 925,
+        "tokens": 98848,
+        "supervised_tokens": 58273,
+        "sha256": "49c40a76394af27cd3a2a1abd3e62a0073369c16dda7c0dce0347c5cdfab61c8"
+      },
+      "validation": {
+        "examples": 55,
+        "tokens": 6282,
+        "supervised_tokens": 3809,
+        "sha256": "c7b3865a11a9deddc6b9461c1e8110744320b8302c414713356cd9957a849e69"
+      }
+    },
+    "mixed": {
+      "train": {
+        "examples": 49515,
+        "tokens": 44036110,
+        "supervised_tokens": 32402071,
+        "sha256": "5c07d7cd6423268a989f1e7056ca25490796b1fdf5ed18cc2fa62626d7121a2e"
+      },
+      "validation": {
+        "examples": 2618,
+        "tokens": 2330330,
+        "supervised_tokens": 1701792,
+        "sha256": "6d283de222e291abd4792d03b2bb2cc00caa8dee6bc4a8db2614b84f48c305f3"
+      }
+    }
+  },
+  "results": {
+    "base": {
+      "validation_response_loss": {
+        "ultra": 2.456387519836426,
+        "oasst": 2.6899819374084473,
+        "direct": 3.044382095336914
+      },
+      "keyword_matches": 1,
+      "keyword_questions": 5
+    },
+    "ultra": {
+      "validation_response_loss": {
+        "ultra": 1.8790819644927979,
+        "oasst": 2.3648605346679688,
+        "direct": 2.8864240646362305
+      },
+      "keyword_matches": 1,
+      "keyword_questions": 5
+    },
+    "oasst_best": {
+      "validation_response_loss": {
+        "ultra": 2.2655301094055176,
+        "oasst": 2.4406354427337646,
+        "direct": 2.8244755268096924
+      },
+      "keyword_matches": 2,
+      "keyword_questions": 5
+    },
+    "direct_best": {
+      "validation_response_loss": {
+        "ultra": 2.303861141204834,
+        "oasst": 2.542445659637451,
+        "direct": 2.786430835723877
+      },
+      "keyword_matches": 2,
+      "keyword_questions": 5
+    },
+    "mixed": {
+      "validation_response_loss": {
+        "ultra": 1.7584625482559204,
+        "oasst": 2.2854509353637695,
+        "direct": 2.808990716934204
+      },
+      "keyword_matches": 3,
+      "keyword_questions": 5
+    }
+  }
+}

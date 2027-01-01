@@ -1,0 +1,19 @@
+{
+  "seed": 123,
+  "sampled_tokens": 819200,
+  "data_fingerprint": "d352e208114637034328cf31cdeac0df9f5fe1ebe0e4d8771f4960ae56a3c783",
+  "results": {
+    "original": {
+      "step": 214844,
+      "checkpoint_sha256": "6683765ab702857e9e6727c7ad2fb13f38243dbc01f060ea4ecf31dc9cdcf3da",
+      "validation_loss": 3.117319345474243,
+      "perplexity": 22.585753817843734
+    },
+    "continued": {
+      "step": 31016,
+      "checkpoint_sha256": "0584160c7e489c6cbea4df162d151e52d24202aab6feb294edb2fb2c1002722b",
+      "validation_loss": 3.0770092010498047,
+      "perplexity": 21.693424605341804
+    }
+  }
+}

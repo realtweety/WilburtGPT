@@ -396,3 +396,95 @@ v6/.venv-gpu/bin/python -m v6.chat \
 ```
 
 Use `/reset` to clear the conversation and `/quit` to exit.
+
+## Instruction-data experiments
+
+The [comparison summary](experiments/sft_coherence_summary.json) covers the
+original base, UltraChat pilot, OpenAssistant, short-answer filtering and a
+larger mixed run. The mixed run improved response loss on the same held-out
+examples, but still produced factual errors and repetitive text. The five
+keyword checks are exploratory and can match incorrect answers.
+
+[OpenAssistant OASST1](https://huggingface.co/datasets/OpenAssistant/oasst1)
+declares Apache-2.0. The preparation selects one ranked English human-written
+path per tree and keeps the original splits. See the
+[dataset paper](https://arxiv.org/abs/2304.07327). The mixed run combines
+3,476 OpenAssistant training conversations with 46,039 UltraChat conversations
+selected by a deterministic prompt-ID hash. Training shuffles the combined
+examples and masks all non-assistant tokens. Each new run starts from the
+original pretrained checkpoint.
+
+```bash
+v6/.venv-gpu/bin/python -m v6.oasst_data \
+  --tokenizer v6/data/tokenizer_pilot/bpe_16384.json \
+  --output v6/data/sft_oasst_english
+v6/.venv-gpu/bin/python -m v6.sft_data \
+  --tokenizer v6/data/tokenizer_pilot/bpe_16384.json \
+  --output v6/data/sft_ultrachat_spread_50k --limit 50000 --sample-modulus 4
+v6/.venv-gpu/bin/python -m v6.sft_mix \
+  --source ultra=v6/data/sft_ultrachat_spread_50k \
+  --source oasst=v6/data/sft_oasst_english --output v6/data/sft_mixed_50k
+OMP_NUM_THREADS=4 v6/.venv-gpu/bin/python -m v6.sft_train \
+  --base v6/runs/full_1p76b_optimized/last.pt --data v6/data/sft_mixed_50k \
+  --run v6/runs/sft_mixed_50k --config v6/configs/sft_mixed.json
+```
+
+Each new SFT run saves both the latest and the lowest-validation-loss
+checkpoint. Use a new output directory for each experiment. To try the mixed
+checkpoint locally
+
+```bash
+v6/.venv-gpu/bin/python -m v6.chat \
+  --checkpoint v6/runs/sft_mixed_50k/best.pt \
+  --tokenizer v6/data/tokenizer_pilot/bpe_16384.json
+```
+
+## Continued pretraining experiment
+
+The [report](experiments/continued_254m_summary.json) compares the original
+model with a continuation trained on 254,083,072 additional tokens. The new
+FineWeb-Edu slice follows the original 1.8 million documents in the pinned
+stream. Exact normalized duplicates of the original splits are excluded.
+The model architecture and tokenizer are unchanged. The optimizer and
+learning-rate schedule start fresh.
+
+On the same sampled validation windows, original-corpus loss changed from
+3.097 to 3.058 and fresh-corpus loss from 3.117 to 3.077. Repeating the same
+SFT run reduced UltraChat response loss from 1.758 to 1.750 and OpenAssistant
+response loss from 2.285 to 2.274. Generated answers still contain factual
+errors and repetition. This experiment does not establish reliable chat
+quality or prove that a larger model would perform better.
+
+```bash
+v6/.venv-gpu/bin/python -m v6.import_fineweb_continuation \
+  --prior-splits v6/data/fineweb_full_splits \
+  --output v6/data/fineweb_fresh.jsonl --limit 250000
+v6/.venv-gpu/bin/python -m v6.prepare_corpus \
+  --input v6/data/fineweb_fresh.jsonl --output v6/data/fineweb_fresh_splits \
+  --source 'FineWeb-Edu sample-10BT pinned continuation, exact dedup against original'
+v6/.venv-gpu/bin/python -m v6.pack_tokens \
+  --corpus v6/data/fineweb_fresh_splits \
+  --tokenizer v6/data/tokenizer_pilot/bpe_16384.json \
+  --output v6/data/fineweb_fresh_tokens
+OMP_NUM_THREADS=4 v6/.venv-gpu/bin/python -m v6.train \
+  --model-config v6/configs/baseline.json \
+  --train-config v6/configs/continued_train.json \
+  --data v6/data/fineweb_fresh_tokens --run v6/runs/continued_254m \
+  --init-checkpoint v6/runs/full_1p76b_optimized/last.pt \
+  --init-manifest v6/data/fineweb_full_tokens/manifest.json
+OMP_NUM_THREADS=4 v6/.venv-gpu/bin/python -m v6.sft_train \
+  --base v6/runs/continued_254m/last.pt --data v6/data/sft_mixed_50k \
+  --run v6/runs/sft_mixed_50k_continued --config v6/configs/sft_mixed.json
+```
+
+For an interrupted continuation, use `--resume` with the same training
+configuration and data, omitting the two initialization flags. The original
+and continued checkpoints remain separate.
+
+To try the continued model
+
+```bash
+v6/.venv-gpu/bin/python -m v6.chat \
+  --checkpoint v6/runs/sft_mixed_50k_continued/best.pt \
+  --tokenizer v6/data/tokenizer_pilot/bpe_16384.json
+```

@@ -117,6 +117,7 @@ def train(base_path, data_path, run_path, cfg, resume=False, stop_after=None):
                            fused_adamw=device.type == "cuda")
     optimizer = make_optimizer(model, schedule)
     step = 0
+    best_loss = float("inf")
     if resume:
         if (state["sft_config"] != asdict(cfg) or state["data_fingerprint"] != data.fingerprint
                 or state["base_sha256"] != base_hash):
@@ -126,6 +127,7 @@ def train(base_path, data_path, run_path, cfg, resume=False, stop_after=None):
         if device.type == "cuda":
             torch.cuda.set_rng_state(state["cuda_rng"], device)
         step = state["step"]
+        best_loss = state.get("best_validation_loss", float("inf"))
     del state
     start = time.perf_counter()
     start_step = step
@@ -157,14 +159,21 @@ def train(base_path, data_path, run_path, cfg, resume=False, stop_after=None):
                 f.write(json.dumps(metrics) + "\n")
             print(json.dumps(metrics), flush=True)
             start, start_step = time.perf_counter(), step
-            save(run_path / "last.pt", {
+            improved = val < best_loss
+            if improved:
+                best_loss = val
+            checkpoint = {
                 "format_version": 1, "step": step, "model": model.state_dict(),
                 "model_config": asdict(mc), "optimizer": optimizer.state_dict(),
                 "sft_config": asdict(cfg), "data_fingerprint": data.fingerprint,
                 "tokenizer_sha256": data.manifest["tokenizer_sha256"], "base_sha256": base_hash,
+                "best_validation_loss": best_loss,
                 "torch_rng": torch.get_rng_state(),
                 "cuda_rng": torch.cuda.get_rng_state(device) if device.type == "cuda" else None,
-            })
+            }
+            save(run_path / "last.pt", checkpoint)
+            if improved:
+                save(run_path / "best.pt", checkpoint)
     return step
 
 

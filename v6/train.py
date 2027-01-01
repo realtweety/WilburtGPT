@@ -195,7 +195,7 @@ def evaluate(model, streams, config, device, sequence_count=None):
 
 
 def save_checkpoint(path, model, optimizer, generator, step, model_config, config, streams, device,
-                    window_position=None, eval_sequences=None):
+                    window_position=None, eval_sequences=None, initialization=None):
     state = {
         "format_version": 1, "step": step,
         "model": model.state_dict(), "optimizer": optimizer.state_dict(),
@@ -205,13 +205,17 @@ def save_checkpoint(path, model, optimizer, generator, step, model_config, confi
         "model_config": asdict(model_config), "train_config": asdict(config),
         "data_fingerprint": streams.fingerprint,
         "torch_version": str(torch.__version__),
+        "initialization": initialization,
     }
     temporary = path.with_suffix(".tmp")
     torch.save(state, temporary)
     os.replace(temporary, path)
 
 
-def run_training(model_config, config, data_dir, run_dir, resume=False, stop_after=None):
+def run_training(model_config, config, data_dir, run_dir, resume=False, stop_after=None,
+                 init_checkpoint=None, init_manifest=None):
+    if bool(init_checkpoint) != bool(init_manifest) or (resume and init_checkpoint):
+        raise ValueError("Initialization requires both checkpoint and manifest and cannot be combined with resume")
     device = torch.device(config.device)
     if device.type not in ("cpu", "cuda"):
         raise ValueError("Only CPU and CUDA are supported")
@@ -234,6 +238,18 @@ def run_training(model_config, config, data_dir, run_dir, resume=False, stop_aft
     run_dir.mkdir(parents=True, exist_ok=True)
     torch.manual_seed(config.seed)
     model = WilburtGPT(model_config).to(device)
+    initialization = None
+    if init_checkpoint:
+        state = torch.load(init_checkpoint, map_location="cpu", weights_only=True)
+        original = json.loads(Path(init_manifest).read_text())
+        if (state["model_config"] != asdict(model_config)
+                or state["data_fingerprint"] != sha256_file(init_manifest)
+                or original["tokenizer_sha256"] != streams.manifest["tokenizer_sha256"]):
+            raise ValueError("Initialization model, manifest or tokenizer mismatch")
+        model.load_state_dict(state["model"])
+        initialization = {"checkpoint_sha256": sha256_file(init_checkpoint),
+                          "manifest_sha256": sha256_file(init_manifest), "step": state["step"]}
+        del state
     optimizer = make_optimizer(model, config)
     generator = torch.Generator().manual_seed(config.seed)
     windows = (ShuffledWindows(len(streams.streams["train"]), config.sequence_length, config.seed)
@@ -261,6 +277,7 @@ def run_training(model_config, config, data_dir, run_dir, resume=False, stop_aft
         step = state["step"]
         eval_sequences = state.get("eval_sequences") or (
             state["train_config"]["eval_batches"] * state["train_config"]["batch_size"])
+        initialization = state.get("initialization")
         del state
     runner = execution_model(model, config)
     if config.compile_mode == "reduce-overhead":
@@ -315,7 +332,7 @@ def run_training(model_config, config, data_dir, run_dir, resume=False, stop_aft
         if step % config.save_interval == 0 or is_end:
             save_checkpoint(run_dir / "last.pt", model, optimizer, generator, step,
                             model_config, config, streams, device,
-                            windows.position if windows is not None else None, eval_sequences)
+                            windows.position if windows is not None else None, eval_sequences, initialization)
     return step
 
 
@@ -326,12 +343,14 @@ def main():
     parser.add_argument("--run", type=Path, required=True)
     parser.add_argument("--train-config", type=Path, required=True)
     parser.add_argument("--resume", action="store_true")
+    parser.add_argument("--init-checkpoint", type=Path, help="Initialize weights only, with a fresh optimizer")
+    parser.add_argument("--init-manifest", type=Path, help="Original packed data manifest for the checkpoint")
     parser.add_argument("--stop-after", type=int, help="Stop and checkpoint at this absolute step")
     args = parser.parse_args()
     try:
         config = TrainConfig(**json.loads(args.train_config.read_text(encoding="utf-8")))
         run_training(ModelConfig.from_json(args.model_config), config, args.data, args.run,
-                     args.resume, args.stop_after)
+                     args.resume, args.stop_after, args.init_checkpoint, args.init_manifest)
     except (OSError, ValueError, KeyError) as error:
         parser.exit(1, f"Error: {error}\n")
 

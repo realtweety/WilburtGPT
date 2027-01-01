@@ -1,0 +1,21 @@
+{
+  "steps": 31016,
+  "batch_size": 8,
+  "sequence_length": 1024,
+  "grad_accum": 1,
+  "learning_rate": 6e-05,
+  "min_learning_rate": 1e-05,
+  "warmup_steps": 500,
+  "weight_decay": 0.1,
+  "grad_clip": 1.0,
+  "eval_interval": 1000,
+  "eval_batches": 20,
+  "save_interval": 2000,
+  "seed": 42,
+  "device": "cuda:0",
+  "precision": "bf16",
+  "sampling_mode": "shuffled",
+  "native_gqa": false,
+  "fused_adamw": true,
+  "compile_mode": "default"
+}

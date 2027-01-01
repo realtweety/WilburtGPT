@@ -72,6 +72,29 @@ class TrainingTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "hash mismatch"):
                 TokenStreams(root / "data", 64, 8)
 
+    def test_weight_initialization_and_resume(self):
+        mc = ModelConfig(vocab_size=64, context_length=16, n_layers=1,
+                         d_model=32, n_heads=4, n_kv_heads=2, d_ff=64)
+        cfg = TrainConfig(steps=4, batch_size=2, sequence_length=8, grad_accum=1,
+                          warmup_steps=1, eval_interval=2, eval_batches=1,
+                          save_interval=2, device="cpu", precision="fp32")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            make_streams(root / "data")
+            manifest = root / "data/manifest.json"
+            obj = json.loads(manifest.read_text())
+            obj["tokenizer_sha256"] = "fixture"
+            manifest.write_text(json.dumps(obj))
+            run_training(mc, cfg, root / "data", root / "original")
+            run_training(mc, cfg, root / "data", root / "new", stop_after=2,
+                         init_checkpoint=root / "original/last.pt", init_manifest=manifest)
+            run_training(mc, cfg, root / "data", root / "new", resume=True)
+            state = torch.load(root / "new/last.pt", weights_only=True)
+            self.assertEqual(state["initialization"]["manifest_sha256"], sha256_file(manifest))
+            with self.assertRaisesRegex(ValueError, "cannot be combined"):
+                run_training(mc, cfg, root / "data", root / "bad", resume=True,
+                             init_checkpoint=root / "original/last.pt", init_manifest=manifest)
+
 
 if __name__ == "__main__":
     unittest.main()

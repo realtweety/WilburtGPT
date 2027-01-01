@@ -1,0 +1,98 @@
+{
+  "description": "Continued pretraining and matched SFT experiment",
+  "training_tokens": 254083072,
+  "fresh_data_manifest": {
+    "format_version": 1,
+    "dtype": "<u2",
+    "vocab_size": 16384,
+    "tokenizer_sha256": "df2e27b186b01dcb16cf23962b905dfcdf5dfaf446cd8f91ccc10dc4bc7d014c",
+    "special_token_ids": {
+      "<|pad|>": 0,
+      "<|unk|>": 1,
+      "<|bos|>": 2,
+      "<|eos|>": 3
+    },
+    "splits": {
+      "train": {
+        "documents": 224841,
+        "tokens": 254090777,
+        "source_sha256": "ae7f13e59ce0200ba3c226954b04e83185fcac2f6d95956f76b1e638b1df78a5",
+        "sha256": "4701ce94174835653d24915765695b80a87c82c930e10b18b86215121c6c2005"
+      },
+      "validation": {
+        "documents": 12576,
+        "tokens": 14287393,
+        "source_sha256": "159a0ec5800891da8d7e414140d54903b3a74d7569937624b66935aefada6cb2",
+        "sha256": "e2401f01b1934e0f9fadf54a115fa6b0042e6aa640878e73d48192a5cab3b979"
+      }
+    }
+  },
+  "training_config": "v6/configs/continued_train.json",
+  "initialization": "Original model weights, fresh AdamW state and new LR schedule",
+  "original_validation": {
+    "seed": 123,
+    "sampled_tokens": 819200,
+    "data_fingerprint": "a8a1855b3c32cad5c1e4a26af80a33683cc2b3759f31b0ec27aba99faec5f6c0",
+    "results": {
+      "original": {
+        "step": 214844,
+        "checkpoint_sha256": "6683765ab702857e9e6727c7ad2fb13f38243dbc01f060ea4ecf31dc9cdcf3da",
+        "validation_loss": 3.0966923236846924,
+        "perplexity": 22.12464894077939
+      },
+      "continued": {
+        "step": 31016,
+        "checkpoint_sha256": "0584160c7e489c6cbea4df162d151e52d24202aab6feb294edb2fb2c1002722b",
+        "validation_loss": 3.05769944190979,
+        "perplexity": 21.278548273366273
+      }
+    }
+  },
+  "fresh_validation": {
+    "seed": 123,
+    "sampled_tokens": 819200,
+    "data_fingerprint": "d352e208114637034328cf31cdeac0df9f5fe1ebe0e4d8771f4960ae56a3c783",
+    "results": {
+      "original": {
+        "step": 214844,
+        "checkpoint_sha256": "6683765ab702857e9e6727c7ad2fb13f38243dbc01f060ea4ecf31dc9cdcf3da",
+        "validation_loss": 3.117319345474243,
+        "perplexity": 22.585753817843734
+      },
+      "continued": {
+        "step": 31016,
+        "checkpoint_sha256": "0584160c7e489c6cbea4df162d151e52d24202aab6feb294edb2fb2c1002722b",
+        "validation_loss": 3.0770092010498047,
+        "perplexity": 21.693424605341804
+      }
+    }
+  },
+  "sft_config": "v6/configs/sft_mixed.json",
+  "sft_comparison": {
+    "mixed": {
+      "validation_response_loss": {
+        "ultra": 1.7584625482559204,
+        "oasst": 2.2854509353637695,
+        "direct": 2.808990716934204
+      },
+      "keyword_matches": 3,
+      "keyword_questions": 5
+    },
+    "continued_mixed": {
+      "validation_response_loss": {
+        "ultra": 1.7497868537902832,
+        "oasst": 2.274195909500122,
+        "direct": 2.8069090843200684
+      },
+      "keyword_matches": 0,
+      "keyword_questions": 5
+    }
+  },
+  "caveats": [
+    "Validation loss uses fixed sampled windows, not the full split.",
+    "SFT comparison uses 128 held-out examples per source, or all 55 for direct answers.",
+    "Five keyword checks on 12 generated prompts are weak and can match incorrect answers.",
+    "One training seed and one continuation corpus cannot establish a general scaling result.",
+    "Continued model still makes basic factual errors and repeats phrases."
+  ]
+}
