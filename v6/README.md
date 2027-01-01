@@ -145,3 +145,55 @@ OMP_NUM_THREADS=4 RAYON_NUM_THREADS=4 v6/.venv/bin/python -m unittest discover -
 The CPU wheel is for correctness tests. A CUDA-enabled PyTorch installation
 and GPU memory/throughput checks are still needed before pretraining.
 Generation with a KV cache and a training loop are not implemented yet.
+
+## Single-GPU pretraining
+
+The pipeline packs documents with BOS/EOS boundaries into little-endian
+memory-mapped token streams. Training samples random contiguous windows,
+uses AdamW with cosine decay and warmup, gradient accumulation and clipping,
+and can run with BF16 autocast. Validation uses a separate fixed sampler.
+
+The CUDA environment used for the smoke test is pinned in
+`requirements-gpu.lock.txt` for Linux and Python 3.14. It requires a compatible
+NVIDIA driver. Set it up separately from the CPU development environment
+
+```bash
+uv venv --python 3.14 v6/.venv-gpu
+uv pip sync --python v6/.venv-gpu/bin/python \
+  --extra-index-url https://download.pytorch.org/whl/cu132 v6/requirements-gpu.lock.txt
+```
+
+After preparing the corpus and tokenizer pilot above, pack the chosen tokenizer
+
+```bash
+v6/.venv-gpu/bin/python -m v6.pack_tokens \
+  --corpus v6/data/fineweb_pilot_splits \
+  --tokenizer v6/data/tokenizer_pilot/bpe_16384.json --output v6/data/pilot_tokens
+```
+
+Run a short smoke test on the first visible CUDA device, stopping at step 3
+
+```bash
+OMP_NUM_THREADS=4 v6/.venv-gpu/bin/python -m v6.train \
+  --model-config v6/configs/baseline.json --train-config v6/configs/smoke_train.json \
+  --data v6/data/pilot_tokens --run v6/runs/gpu_smoke --stop-after 3
+```
+
+Resume with the same configurations and data
+
+```bash
+OMP_NUM_THREADS=4 v6/.venv-gpu/bin/python -m v6.train \
+  --model-config v6/configs/baseline.json --train-config v6/configs/smoke_train.json \
+  --data v6/data/pilot_tokens --run v6/runs/gpu_smoke --resume
+```
+
+Checkpoints include optimizer, sampler and PyTorch RNG states. Resume checks
+the configuration, data manifest and PyTorch version. Exact CPU resume is
+tested. GPU results can vary across hardware and backend versions.
+
+The [recorded smoke metrics](experiments/gpu_smoke_metrics.jsonl) came from
+the RTX 4070 Ti SUPER with PyTorch 2.16.0+cu132. Six optimizer steps processed
+6,144 tokens. Peak allocated CUDA memory was about 1,908 MiB. These short
+runs include validation and checkpoint overhead and do not establish
+steady-state throughput or model quality. Full-context memory use still
+needs measurement. Checkpoints and run logs stay local under `v6/runs/`.

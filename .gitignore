@@ -22,3 +22,6 @@ data/
 .codex/
 .aws/
 .env
+
+# Local CUDA environment
+.venv-gpu/
