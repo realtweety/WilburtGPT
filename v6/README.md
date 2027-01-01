@@ -243,3 +243,33 @@ finite. Results are recorded in the
 [metrics log](experiments/intermediate_100m_metrics.jsonl).
 The checkpoint remains local under `v6/runs/intermediate_100m/`.
 Validation uses fixed sampled windows, and training samples can repeat.
+
+## Checkpoint evaluation
+
+Evaluate the intermediate checkpoint on 100 fixed validation batches and
+generate six seeded prompt continuations
+
+```bash
+OMP_NUM_THREADS=4 v6/.venv-gpu/bin/python -m v6.evaluate \
+  --checkpoint v6/runs/intermediate_100m/last.pt \
+  --data v6/data/fineweb_120k_tokens \
+  --tokenizer v6/data/tokenizer_pilot/bpe_16384.json \
+  --output v6/runs/intermediate_100m/evaluation.json
+```
+
+The [evaluation summary](experiments/intermediate_100m_evaluation.json)
+records loss and perplexity over 204,800 sampled validation tokens.
+The larger sample uses a different seed from training-time validation.
+Generated samples stay local. The base model produces plausible fragments
+but shows repetition and factual errors. This evaluation does not measure
+instruction-following or performance on the reserved test split.
+
+## Full-budget configuration
+
+[`configs/full_train.json`](configs/full_train.json) proposes a fresh run
+of 1,760,002,048 processed tokens. It is not yet launched. The full corpus
+still needs preparation and verification. The current trainer samples with
+replacement, so processed tokens do not imply an equal number of unique
+tokens. Resume requires identical data and configuration. Continuing the
+intermediate checkpoint on a larger corpus would require an explicit
+warm-start path and a new learning-rate schedule.

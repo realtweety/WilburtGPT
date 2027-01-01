@@ -1,0 +1,18 @@
+{
+  "checkpoint_sha256": "7bb1a84fffccabc39db12c83799d5f761cb218c1a25232a636bd8a9155060587",
+  "checkpoint_step": 12208,
+  "data_fingerprint": "627201aa6be907377d807212f32ba0ddebe64e8ef950b1d8e26228f8160096ef",
+  "tokenizer_sha256": "df2e27b186b01dcb16cf23962b905dfcdf5dfaf446cd8f91ccc10dc4bc7d014c",
+  "device": "cuda:0",
+  "precision": "bf16",
+  "seed": 123,
+  "validation_batches": 100,
+  "batch_size": 2,
+  "sequence_length": 1024,
+  "validation_loss": 3.709430456161499,
+  "validation_perplexity": 40.830545118028375,
+  "temperature": 0.8,
+  "top_k": 40,
+  "max_new_tokens": 64,
+  "validation_tokens": 204800
+}
