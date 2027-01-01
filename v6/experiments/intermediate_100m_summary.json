@@ -1,0 +1,19 @@
+{
+  "run": "intermediate_100m",
+  "status": "completed",
+  "model_config": "configs/baseline.json",
+  "train_config": "configs/intermediate_train.json",
+  "data_summary": "experiments/corpus_120k_summary.json",
+  "device": "NVIDIA GeForce RTX 4070 Ti SUPER",
+  "precision": "bf16",
+  "optimizer_steps": 12208,
+  "tokens_processed_including_repeats": 100007936,
+  "elapsed_seconds_directory_creation_to_final_checkpoint": 1522,
+  "final_validation_loss": 3.8000919818878174,
+  "final_validation_perplexity": 44.70529638174492,
+  "peak_allocated_cuda_memory_mib": 3001.66015625,
+  "checkpoint_sha256": "7bb1a84fffccabc39db12c83799d5f761cb218c1a25232a636bd8a9155060587",
+  "checkpoint_local_path": "runs/intermediate_100m/last.pt",
+  "checkpoint_model_tensors_finite": true,
+  "validation_method": "Fixed random sample of 10 batches of 2 sequences at length 1024"
+}

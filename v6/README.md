@@ -232,3 +232,14 @@ OMP_NUM_THREADS=4 v6/.venv-gpu/bin/python -m v6.train \
 To resume, repeat the command with `--resume`. The most recent checkpoint
 is saved as `last.pt` and overwritten at each save interval. Metrics are
 written to `metrics.jsonl`.
+
+### First intermediate run
+
+The 100M-token run completed all 12,208 optimizer steps in approximately
+25 minutes of wall time. Final sampled validation loss was 3.8001
+(perplexity 44.7). The checkpoint was loaded and its model tensors verified
+finite. Results are recorded in the
+[run summary](experiments/intermediate_100m_summary.json) and
+[metrics log](experiments/intermediate_100m_metrics.jsonl).
+The checkpoint remains local under `v6/runs/intermediate_100m/`.
+Validation uses fixed sampled windows, and training samples can repeat.
