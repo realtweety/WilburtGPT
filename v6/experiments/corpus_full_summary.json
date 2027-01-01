@@ -1,0 +1,52 @@
+{
+  "source": {
+    "dataset": "HuggingFaceFW/fineweb-edu",
+    "config": "sample-10BT",
+    "revision": "fc9850dff5e2d0f8f776efe41b24a1c49556cfc5",
+    "split": "train",
+    "selection": "first documents in upstream streaming order",
+    "limit": 1800000,
+    "documents": 1800000,
+    "sha256": "90a2067d04b3c2a5506e6e451292d77616a3962fd00e2b8e1b69906f1e19c7b6",
+    "license_as_declared": "ODC-BY-1.0",
+    "datasets_version": "4.8.5"
+  },
+  "skipped": {
+    "empty": 0,
+    "duplicate": 12283
+  },
+  "document_counts": {
+    "train": 1608717,
+    "validation": 89655,
+    "test": 89345
+  },
+  "packed": {
+    "format_version": 1,
+    "dtype": "<u2",
+    "vocab_size": 16384,
+    "tokenizer_sha256": "df2e27b186b01dcb16cf23962b905dfcdf5dfaf446cd8f91ccc10dc4bc7d014c",
+    "special_token_ids": {
+      "<|pad|>": 0,
+      "<|unk|>": 1,
+      "<|bos|>": 2,
+      "<|eos|>": 3
+    },
+    "splits": {
+      "train": {
+        "documents": 1608717,
+        "tokens": 1810101811,
+        "source_sha256": "92869882c523bb99b1291b98b6a2d1ae4ff9749bd8cf4342016fb5988007ec28",
+        "sha256": "702966d130f7fa19386b28345efb903c4163dd43888c44aefad65aad64d8549f"
+      },
+      "validation": {
+        "documents": 89655,
+        "tokens": 101670586,
+        "source_sha256": "3d96267e81e8027b3f750c7f2fb1277551cf15abb16d92bc0834c56a7cd05720",
+        "sha256": "81c0df1a45b8a7fd372c84fa995338a3798c9336fdc0c12b449ec99615ba730f"
+      }
+    }
+  },
+  "planned_tokens": 1760002048,
+  "packed_hashes_verified": true,
+  "test_packed": false
+}

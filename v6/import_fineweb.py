@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import tempfile
+import time
 
 DATASET = "HuggingFaceFW/fineweb-edu"
 CONFIG = "sample-10BT"
@@ -24,6 +25,7 @@ def write_slice(records, output, limit):
     output.parent.mkdir(parents=True, exist_ok=True)
     digest = hashlib.sha256()
     count = 0
+    started = time.monotonic()
     with tempfile.TemporaryDirectory(dir=output.parent, prefix=".import-") as temp:
         staged = Path(temp) / "slice.jsonl"
         with staged.open("wb") as stream:
@@ -35,6 +37,8 @@ def write_slice(records, output, limit):
                 stream.write(line)
                 digest.update(line)
                 count += 1
+                if count % 100_000 == 0:
+                    print(f"Imported {count:,} documents in {time.monotonic() - started:.1f}s", flush=True)
         if not count:
             raise ValueError("Dataset stream was empty")
         manifest = {

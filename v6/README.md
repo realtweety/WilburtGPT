@@ -286,3 +286,20 @@ windows. Older configurations default to random sampling with replacement.
 For a single pass, prepare at least the planned number of training tokens
 plus the final boundary token. Verify the corpus size and source mixture
 before starting the full run.
+
+## Full corpus preparation
+
+The local full-budget corpus is ready at `v6/data/fineweb_full_tokens/`.
+It contains 1,810,101,811 training tokens and 101,670,586 validation tokens,
+using the existing 16K tokenizer. The test split is held out as JSONL and
+has not been packed. See the [corpus summary](experiments/corpus_full_summary.json)
+for source revision, counts and hashes.
+
+This is the first 1.8M documents of the pinned FineWeb-Edu stream, with exact
+normalized duplicates removed. It includes the earlier pilot and is not a
+random sample or a mixture of sources. The packed hashes were verified
+against the manifest. The importer lingered after writing its output;
+its raw hash was verified before the process was stopped. Preparation took
+approximately 18 minutes from raw file creation to the packed manifest.
+
+The full training run has not been started.
