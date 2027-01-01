@@ -1,0 +1,17 @@
+{
+  "seed": 123,
+  "sampled_tokens": 819200,
+  "split": "full corpus validation",
+  "results": {
+    "pilot": {
+      "step": 12208,
+      "validation_loss": 3.7285149097442627,
+      "perplexity": 41.61725686537526
+    },
+    "full": {
+      "step": 214844,
+      "validation_loss": 3.0966923236846924,
+      "perplexity": 22.12464894077939
+    }
+  }
+}

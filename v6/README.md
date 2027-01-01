@@ -327,3 +327,19 @@ The checkpoint loaded with finite model tensors.
 See the [summary](experiments/full_1p76b_summary.json) and
 [optimized metrics](experiments/full_1p76b_optimized_metrics.jsonl).
 The final checkpoint is local at `v6/runs/full_1p76b_optimized/last.pt`.
+
+## Interactive base-model completion
+
+From the repository root, run
+
+```bash
+v6/.venv-gpu/bin/python -m v6.complete \
+  --checkpoint v6/runs/full_1p76b_optimized/last.pt \
+  --tokenizer v6/data/tokenizer_pilot/bpe_16384.json \
+  --manifest v6/data/fineweb_full_tokens/manifest.json
+```
+
+Enter a text prefix and press Enter. Type `/quit` to exit. Each prefix is
+independent. This is a pretrained completion model and has not received
+instruction tuning. Add `--prompt "Once upon a time"` for a single completion.
+Use `--device cpu` if the GPU is occupied.
