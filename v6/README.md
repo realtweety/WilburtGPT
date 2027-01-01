@@ -303,3 +303,16 @@ its raw hash was verified before the process was stopped. Preparation took
 approximately 18 minutes from raw file creation to the packed manifest.
 
 The full training run has not been started.
+
+## Optimized full-run default
+
+`configs/full_train.json` now uses microbatch 8, accumulation 1, fused AdamW
+and default `torch.compile`. The effective batch remains 8,192 tokens.
+The original settings are preserved in `configs/full_train_baseline.json`.
+See the [optimization report](experiments/gpu_optimization/REPORT.md)
+for measurements and compatibility details.
+
+The optimized continuation uses a separate run directory. Migrate an existing
+shuffled checkpoint with `v6.experiments.gpu_optimization.migrate` before
+resuming with the new configuration. The migration preserves optimizer state,
+schedule and window position.
