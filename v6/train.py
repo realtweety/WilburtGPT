@@ -33,6 +33,7 @@ class TrainConfig:
     seed: int = 42
     device: str = "cuda:0"
     precision: str = "bf16"
+    sampling_mode: str = "random"
 
     def __post_init__(self):
         for name in ("steps", "batch_size", "sequence_length", "grad_accum",
@@ -49,6 +50,8 @@ class TrainConfig:
             raise ValueError("Invalid learning rate or gradient clip")
         if self.precision not in ("fp32", "bf16"):
             raise ValueError("precision must be fp32 or bf16")
+        if self.sampling_mode not in ("random", "shuffled"):
+            raise ValueError("sampling_mode must be random or shuffled")
 
 
 def learning_rate(step, config):
@@ -83,9 +86,44 @@ class TokenStreams:
     def batch(self, split, batch_size, generator, device):
         stream = self.streams[split]
         starts = torch.randint(len(stream) - self.sequence_length, (batch_size,), generator=generator)
+        return self.batch_at(split, starts, device)
+
+    def batch_at(self, split, starts, device):
+        stream = self.streams[split]
         indices = starts.numpy()[:, None] + np.arange(self.sequence_length + 1)[None, :]
         tokens = torch.from_numpy(np.asarray(stream[indices], dtype=np.int64)).to(device)
         return tokens[:, :-1], tokens[:, 1:]
+
+
+class ShuffledWindows:
+    """Visit non-overlapping input windows in a seeded permutation each epoch."""
+
+    def __init__(self, stream_length, sequence_length, seed, position=0):
+        self.windows = (stream_length - 1) // sequence_length
+        if self.windows < 1 or position < 0:
+            raise ValueError("Invalid stream length or sampler position")
+        self.sequence_length = sequence_length
+        self.seed = seed
+        self.position = position
+        self._epoch = None
+        self._order = None
+
+    def next_starts(self, batch_size):
+        if batch_size < 1:
+            raise ValueError("batch_size must be positive")
+        parts = []
+        remaining = batch_size
+        while remaining:
+            epoch, offset = divmod(self.position, self.windows)
+            if epoch != self._epoch:
+                rng = torch.Generator().manual_seed(self.seed + epoch)
+                self._order = torch.randperm(self.windows, generator=rng)
+                self._epoch = epoch
+            take = min(remaining, self.windows - offset)
+            parts.append(self._order[offset:offset + take])
+            self.position += take
+            remaining -= take
+        return torch.cat(parts) * self.sequence_length
 
 
 def make_optimizer(model, config):
@@ -120,11 +158,13 @@ def evaluate(model, streams, config, device):
     return torch.stack(losses).mean().item()
 
 
-def save_checkpoint(path, model, optimizer, generator, step, model_config, config, streams, device):
+def save_checkpoint(path, model, optimizer, generator, step, model_config, config, streams, device,
+                    window_position=None):
     state = {
         "format_version": 1, "step": step,
         "model": model.state_dict(), "optimizer": optimizer.state_dict(),
         "sampler_rng": generator.get_state(), "torch_rng": torch.get_rng_state(),
+        "window_position": window_position,
         "cuda_rng": torch.cuda.get_rng_state(device) if device.type == "cuda" else None,
         "model_config": asdict(model_config), "train_config": asdict(config),
         "data_fingerprint": streams.fingerprint,
@@ -160,17 +200,24 @@ def run_training(model_config, config, data_dir, run_dir, resume=False, stop_aft
     model = WilburtGPT(model_config).to(device)
     optimizer = make_optimizer(model, config)
     generator = torch.Generator().manual_seed(config.seed)
+    windows = (ShuffledWindows(len(streams.streams["train"]), config.sequence_length, config.seed)
+               if config.sampling_mode == "shuffled" else None)
     step = 0
     if resume:
         state = torch.load(run_dir / "last.pt", map_location="cpu", weights_only=True)
         if (state["format_version"] != 1 or state["model_config"] != asdict(model_config)
-                or state["train_config"] != asdict(config)
+                or asdict(TrainConfig(**state["train_config"])) != asdict(config)
                 or state["data_fingerprint"] != streams.fingerprint
                 or state["torch_version"] != str(torch.__version__)):
             raise ValueError("Checkpoint configuration, data or PyTorch version mismatch")
         model.load_state_dict(state["model"])
         optimizer.load_state_dict(state["optimizer"])
         generator.set_state(state["sampler_rng"])
+        if windows is not None:
+            position = state.get("window_position")
+            if position != state["step"] * config.batch_size * config.grad_accum:
+                raise ValueError("Checkpoint window position mismatch")
+            windows.position = position
         torch.set_rng_state(state["torch_rng"])
         if device.type == "cuda":
             torch.cuda.set_rng_state(state["cuda_rng"], device)
@@ -190,7 +237,10 @@ def run_training(model_config, config, data_dir, run_dir, resume=False, stop_aft
         optimizer.zero_grad(set_to_none=True)
         loss_sum = torch.zeros((), device=device)
         for _ in range(config.grad_accum):
-            x, y = streams.batch("train", config.batch_size, generator, device)
+            if windows is None:
+                x, y = streams.batch("train", config.batch_size, generator, device)
+            else:
+                x, y = streams.batch_at("train", windows.next_starts(config.batch_size), device)
             with autocast_context(device, config.precision):
                 _, loss = model(x, y)
             (loss / config.grad_accum).backward()
@@ -219,7 +269,8 @@ def run_training(model_config, config, data_dir, run_dir, resume=False, stop_aft
             started, starting_step = time.perf_counter(), step
         if step % config.save_interval == 0 or is_end:
             save_checkpoint(run_dir / "last.pt", model, optimizer, generator, step,
-                            model_config, config, streams, device)
+                            model_config, config, streams, device,
+                            windows.position if windows is not None else None)
     return step
 
 

@@ -13,5 +13,6 @@
   "save_interval": 2000,
   "seed": 42,
   "device": "cuda:0",
-  "precision": "bf16"
+  "precision": "bf16",
+  "sampling_mode": "shuffled"
 }

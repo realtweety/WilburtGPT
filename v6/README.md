@@ -273,3 +273,16 @@ replacement, so processed tokens do not imply an equal number of unique
 tokens. Resume requires identical data and configuration. Continuing the
 intermediate checkpoint on a larger corpus would require an explicit
 warm-start path and a new learning-rate schedule.
+
+### Full-run window sampling
+
+The full configuration uses `sampling_mode: shuffled`. Training visits
+non-overlapping input windows in a seeded random order each epoch, then
+reshuffles. The short tail of the stream is omitted. Adjacent windows share
+one boundary token for next-token targets. Checkpoints record the window
+position and restore it across epochs. Validation still uses fixed random
+windows. Older configurations default to random sampling with replacement.
+
+For a single pass, prepare at least the planned number of training tokens
+plus the final boundary token. Verify the corpus size and source mixture
+before starting the full run.
