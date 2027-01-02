@@ -1,0 +1,2 @@
+{"step": 100, "tokens_seen": 819200, "train_loss": 6.667904853820801, "validation_loss": 6.720223426818848, "learning_rate": 0.0001897376811688385, "grad_norm": 1.005426287651062, "tokens_per_second": 22812.28454975337, "peak_cuda_memory_mib": 6620.2685546875}
+{"step": 200, "tokens_seen": 1638400, "train_loss": 6.254881858825684, "validation_loss": 6.426474094390869, "learning_rate": 3e-05, "grad_norm": 0.9266709685325623, "tokens_per_second": 67724.94000175627, "peak_cuda_memory_mib": 6620.2685546875}

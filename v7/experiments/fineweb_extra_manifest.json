@@ -1,0 +1,14 @@
+{
+  "dataset": "HuggingFaceFW/fineweb-edu",
+  "config": "sample-10BT",
+  "revision": "fc9850dff5e2d0f8f776efe41b24a1c49556cfc5",
+  "offset": 2054023,
+  "documents": 200000,
+  "skipped": 3408,
+  "prior_manifests": [
+    "462fd37ce10534cc4a6d74f96fbc88b7d578c0a75097a1be934aee99490b322e",
+    "962c8d417e58bfd8aae5180755af88cb33ae3520e535a0e30fcb3d3799350b23"
+  ],
+  "sha256": "8550f44cd85cd30f782b51a038a81dcde2d065f07d544a09fb3db49e96cdc681",
+  "license_as_declared": "ODC-BY-1.0"
+}

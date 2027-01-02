@@ -12,6 +12,7 @@ A personal language model research project built with PyTorch. This repository c
 | v4 | Source not yet available in this workspace |
 | [v5](v5/) | Pretraining, distributed training and dataset preparation scripts |
 | [v6](v6/) | New locally trained General English model research project |
+| [v7](v7/) | 152M-parameter General English pretraining experiment |
 
 Large token caches, checkpoints and virtual environments are excluded from Git. Earlier scripts are preserved as historical versions and may require their original dependencies and locally generated data.
 

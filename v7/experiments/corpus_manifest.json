@@ -1,0 +1,63 @@
+{
+  "format_version": 1,
+  "dtype": "<u2",
+  "vocab_size": 16384,
+  "tokenizer_sha256": "df2e27b186b01dcb16cf23962b905dfcdf5dfaf446cd8f91ccc10dc4bc7d014c",
+  "special_token_ids": {
+    "<|pad|>": 0,
+    "<|unk|>": 1,
+    "<|bos|>": 2,
+    "<|eos|>": 3
+  },
+  "source_manifest_sha256": {
+    "v6/data/fineweb_full_tokens": "a8a1855b3c32cad5c1e4a26af80a33683cc2b3759f31b0ec27aba99faec5f6c0",
+    "v6/data/fineweb_fresh_tokens": "d352e208114637034328cf31cdeac0df9f5fe1ebe0e4d8771f4960ae56a3c783",
+    "v7/data/fineweb_extra_tokens": "f7e239e0283e82b558666ed41eda77b34888727d28cccccf3f8b27d7927e3ca6",
+    "v7/data/cosmopedia_tokens": "1fbd160bbf57bade773d80d9fba12c682a15c3faa7ce88512b772e1e11f28d6e"
+  },
+  "selection": "75% FineWeb-Edu, 25% Cosmopedia by tokens; concatenated then shuffled by training",
+  "splits": {
+    "train": {
+      "tokens": 3000000001,
+      "sha256": "205e31b8d412c30810d077facd6f35034ce18bbf567a98481e1e97f9f7cf8d95",
+      "sources": [
+        {
+          "source": "v6/data/fineweb_full_tokens",
+          "tokens": 1810101811,
+          "group": "fineweb"
+        },
+        {
+          "source": "v6/data/fineweb_fresh_tokens",
+          "tokens": 254090777,
+          "group": "fineweb"
+        },
+        {
+          "source": "v7/data/fineweb_extra_tokens",
+          "tokens": 185807412,
+          "group": "fineweb"
+        },
+        {
+          "source": "v7/data/cosmopedia_tokens",
+          "tokens": 750000001,
+          "group": "cosmopedia"
+        }
+      ]
+    },
+    "validation": {
+      "tokens": 10000000,
+      "sha256": "1fa8e46d376dc86b5d4ef7fcbf9ab1cd522b85644f4d83deb0f6540be90267e8",
+      "sources": [
+        {
+          "source": "v6/data/fineweb_full_tokens",
+          "tokens": 7500000,
+          "group": "fineweb"
+        },
+        {
+          "source": "v7/data/cosmopedia_tokens",
+          "tokens": 2500000,
+          "group": "cosmopedia"
+        }
+      ]
+    }
+  }
+}

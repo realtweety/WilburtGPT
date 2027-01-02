@@ -1,0 +1,39 @@
+{
+  "format_version": 1,
+  "dtype": "<u2",
+  "vocab_size": 16384,
+  "tokenizer_sha256": "df2e27b186b01dcb16cf23962b905dfcdf5dfaf446cd8f91ccc10dc4bc7d014c",
+  "dataset": "HuggingFaceTB/smollm-corpus",
+  "config": "cosmopedia-v2",
+  "revision": "3ba9d605774198c5868892d7a8deda78031a781f",
+  "license_as_declared": "ODC-BY-1.0",
+  "selection": "shuffled stream seed 42 buffer 10000; textbook/story/dialogue formats; exact normalized dedup",
+  "split": "SHA256 normalized text, first 8 bytes modulo 20 == 0 for validation",
+  "skipped": 60796,
+  "formats": {
+    "textbook": 639121,
+    "story_forums": 14959,
+    "textbook_narrative": 26570,
+    "story": 36406,
+    "story_life_lessons": 33899,
+    "textbook_unconditionned_topic": 109826,
+    "textbook_academic": 827,
+    "dialogue": 22914,
+    "story_reddit": 33028,
+    "story_children": 33708,
+    "story_morality": 14859,
+    "textbook_narrative_tone": 671
+  },
+  "splits": {
+    "train": {
+      "tokens": 750097684,
+      "documents": 918517,
+      "sha256": "19a0d6c2743fb370941550910a6fc828cfeaeae62b8450e14469a516c422e63a"
+    },
+    "validation": {
+      "tokens": 39452130,
+      "documents": 48271,
+      "sha256": "65f41667483c301bdb4ab73bf5603367d90f0b055d8a5ddd8d21c1d670fefbf6"
+    }
+  }
+}
